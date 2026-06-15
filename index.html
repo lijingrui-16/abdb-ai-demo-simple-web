@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="%BASE_URL%favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Dialog Demo</title>
+
+    <script src="%BASE_URL%config.js"></script>
+    <script src="%BASE_URL%remconfig.js"></script>
+    <!-- 地图引擎（AirCity SDK）no-op 桩：让 fdapi / __g / Color 等全局对象在无引擎环境下不报错。
+         Player.vue 连接云渲染成功后会用真实 API 覆盖 window.__g / window.fdapi -->
+    <script src="%BASE_URL%engine-stub.js"></script>
+    <!-- 加载 AirCity 云渲染 SDK（地址取 config.player）。服务器不可达时加载失败，
+         App.vue 检测不到 DigitalTwinPlayer 就不会挂载 Player，demo 仍可正常使用 -->
+    <script>
+      function loadSDK() {
+        var playerUrl = config && config.player
+        if (!playerUrl) {
+          console.warn('[aidemo] config.player is not set, skip AirCity SDK')
+          return
+        }
+        var s = document.createElement('script')
+        var protocol = window.location.protocol === 'https:' ? 'https://' : 'http://'
+        s.src = protocol + playerUrl + '/ac.min.js'
+        s.onerror = function () {
+          console.warn('[aidemo] AirCity SDK load failed (' + s.src + '), Player will be skipped')
+        }
+        document.head.appendChild(s)
+      }
+      loadSDK()
+    </script>
+    <script>
+      ;(function (d, w) {
+        const f = () => {
+          let c = d.documentElement.clientWidth,
+            s = 16 * (c / 1920)
+          // 原 1920 对应 16px，则 3840 对应 32px
+          d.documentElement.style.fontSize =
+            (c >= 3840 ? 32 : c >= 2560 ? 20 : c <= 768 ? 12 : s) + 'px'
+        }
+        f()
+        w.addEventListener('resize', f)
+      })(document, window)
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

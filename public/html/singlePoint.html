@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Police Station Card</title>
+  <style>
+    .container {
+      cursor: pointer;
+      width: 135px;
+      height: 28px;
+      position: relative;
+      /* border-radius: 0 24px 24px 0; */
+      border-radius: 38px;
+      display: flex;
+      flex-direction: row;
+      box-sizing: border-box;
+      /* padding: 0 15px; */
+      color: #fff;
+      font-size: 12px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-left: 20px;
+    }
+
+    .icon {
+      position: absolute;
+      left: -8px;
+      top: -2.5px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .icon img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+
+    .content {
+      flex: 1;
+      line-height: 38px;
+      max-width: 95px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-weight: 500;
+      text-transform: capitalize;
+      margin-left: 20px;
+    }
+
+    /* 颜色类 */
+    .existing {
+      background: #202A44;
+    }
+
+    .pipeline {
+      background: #445D5C;
+    }
+
+    .ap50 {
+      background: #A4343A;
+    }
+
+    .ultimate {
+      background: #B67233;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="icon"></div>
+    <div class="content"></div>
+  </div>
+
+  <script src="facilityPopupIconResolver.js"></script>
+  <script>
+    // 获取地址栏参数信息
+    const urlParams = new URLSearchParams(window.location.search);
+    const properties = urlParams.get('properties');
+    const propertiesObj = JSON.parse(decodeURIComponent(properties || '{}'));
+    
+    // 根据groupId设置颜色类
+    const container = document.querySelector('.container');
+    if (container && propertiesObj.groupId) {
+      // 提取groupId中的xxx部分（去掉-group后缀）
+      const groupType = propertiesObj.groupId.replace('-group', '');
+      let colorClass = '';
+      
+      switch (groupType) {
+        case 'Existing':
+          colorClass = 'existing';
+          break;
+        case 'Pipeline':
+          colorClass = 'pipeline';
+          break;
+        case 'AP50':
+          colorClass = 'ap50';
+          break;
+        case 'Ultimate':
+          colorClass = 'ultimate';
+          break;
+        default:
+          colorClass = 'existing';
+      }
+      
+      container.className = `container ${colorClass}`;
+    }
+    
+    // 设置内容
+    const contentEl = document.querySelector('.content');
+    if (contentEl && propertiesObj.name) {
+      // 处理name值，将下划线替换为空格
+      const displayName = propertiesObj.name.replace(/_/g, ' ');
+      contentEl.textContent = displayName;
+      // contentEl.title = displayName;
+    }
+    
+    // 设置图标（使用 aidemo public 下的 facility-popup-icons，云渲染可访问）
+    const iconEl = document.querySelector('.icon');
+    if (iconEl && propertiesObj.name) {
+      const iconPath =
+        (typeof window.__livabilityResolveFacilityPopupIcon === 'function'
+          ? window.__livabilityResolveFacilityPopupIcon(propertiesObj.facilityType || 'location')
+          : '') || 'facility-popup-icons/location.svg';
+
+      const img = document.createElement('img');
+      img.src = iconPath;
+      iconEl.innerHTML = '';
+      iconEl.appendChild(img);
+    }
+    
+    // // 添加点击事件
+    // document.querySelector('.container').addEventListener('click', () => {
+    //   ue.internal.postevent(
+    //     JSON.stringify({
+    //       handel: 'policeStationClick',
+    //       name: 'policeStationClick',
+    //       btncontext: propertiesObj
+    //     })
+    //   );
+    // });
+  </script>
+</body>
+
+</html>
